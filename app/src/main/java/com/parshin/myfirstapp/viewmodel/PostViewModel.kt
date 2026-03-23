@@ -1,4 +1,22 @@
 package com.parshin.myfirstapp.viewmodel
 
-class PostViewModel {
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.ViewModel
+import com.parshin.myfirstapp.dto.Post
+import com.parshin.myfirstapp.repository.PostRepository
+import com.parshin.myfirstapp.repository.PostRepositoryInMemoryImpl
+
+class PostViewModel : ViewModel() {
+
+    private val repository: PostRepository = PostRepositoryInMemoryImpl()
+
+    val data: LiveData<List<Post>> = repository.getAll()
+
+    fun likeById(id: Long) = repository.likeById(id)
+
+    fun shareById(id: Long) = repository.shareById(id)
+
+    fun increaseViews(id: Long) = repository.increaseViews(id)
 }
+
+

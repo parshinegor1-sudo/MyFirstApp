@@ -1,5 +1,9 @@
 <resources>
     <string name="app_name">MyFirstApp</string>
-    <string name="main_text">Мое первое приложение</string>
-    <string name="student_info">Студент: Паршин\n3.2:Исип-1</string>
+    <string name="avatar_description">Avatar author</string>
+    <string name="menu_description">Menu</string>
+    <string name="favorite_description">Favorite</string>
+    <string name="share_description">Share</string>
+    <string name="views_description">Visibility</string>
+
 </resources>
