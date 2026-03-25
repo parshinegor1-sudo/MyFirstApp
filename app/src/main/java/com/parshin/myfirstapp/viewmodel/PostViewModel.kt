@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel
 import com.parshin.myfirstapp.dto.Post
 import com.parshin.myfirstapp.repository.PostRepository
 import com.parshin.myfirstapp.repository.PostRepositoryInMemoryImpl
-
 class PostViewModel : ViewModel() {
     private val repository: PostRepository = PostRepositoryInMemoryImpl()
     private val empty = Post(

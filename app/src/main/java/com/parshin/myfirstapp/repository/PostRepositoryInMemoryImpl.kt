@@ -27,7 +27,8 @@ class PostRepositoryInMemoryImpl : PostRepository {
             likedByMe = false,
             likes = 999,
             shares = 25,
-            views = 5700
+            views = 5700,
+            video = null
         ),
         Post(
             id = 2,
@@ -38,20 +39,12 @@ class PostRepositoryInMemoryImpl : PostRepository {
             likedByMe = false,
             likes = 342,
             shares = 89,
-            views = 2300
+            views = 2300,
+            video = "https://www.youtube.com/watch?v=WhWc3b3KhnY"  // пример видео
         ),
-        Post(
-            id = 3,
-            author = "Kotlin Weekly",
-            authorId = 4,
-            content = "Kotlin 2.0.0 released! Что нового в языке? Смотрим обновления компилятора и стандартной библиотеки.",
-            published = "23 мая в 09:42",
-            likedByMe = true,
-            likes = 1250,
-            shares = 420,
-            views = 8900
-        ),
-        Post(
+        // ... остальные посты
+
+    Post(
             id = 4,
             author = "Google I/O",
             authorId = 5,
