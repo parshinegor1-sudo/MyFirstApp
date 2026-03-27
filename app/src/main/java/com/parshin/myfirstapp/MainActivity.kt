@@ -80,3 +80,9 @@ class MainActivity : AppCompatActivity() {
         imm.showSoftInput(view, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
     }
 }
+
+private fun PostViewModel.saveEditedPost(
+    editingPostId: Long,
+    result: String
+) {
+}
