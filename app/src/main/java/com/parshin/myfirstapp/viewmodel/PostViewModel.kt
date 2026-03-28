@@ -4,14 +4,18 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.parshin.myfirstapp.db.AppDb
+import com.parshin.myfirstapp.db.PostRepositorySQLiteImpl
 import com.parshin.myfirstapp.dto.Post
 import com.parshin.myfirstapp.repository.PostRepository
-import com.parshin.myfirstapp.repository.PostRepositoryFileImpl  // или другую реализацию
 
 class PostViewModel(application: Application) : AndroidViewModel(application) {
 
     // Используем файловую реализацию с передачей контекста приложения
-    private val repository: PostRepository = PostRepositoryFileImpl(application)
+    private val repository: PostRepository = PostRepositorySQLiteImpl(
+        AppDb.getInstance(application).postDao
+    )
+
 
     val data: LiveData<List<Post>> = repository.getAll()
 
@@ -24,6 +28,16 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _edited = MutableLiveData(empty)
     val edited: LiveData<Post> = _edited
+    private val _draft = MutableLiveData("")
+    val draft: LiveData<String> = _draft
+
+    fun saveDraft(text: String) {
+        _draft.value = text
+    }
+
+    fun clearDraft() {
+        _draft.value = ""
+    }
 
     private val _editingMode = MutableLiveData(false)
     val editingMode: LiveData<Boolean> = _editingMode
