@@ -2,15 +2,18 @@ package com.parshin.myfirstapp.adapter
 
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.RecyclerView
 import com.parshin.myfirstapp.R
 import com.parshin.myfirstapp.databinding.CardPostBinding
 import com.parshin.myfirstapp.databinding.ItemVideoBinding
 import com.parshin.myfirstapp.dto.Post
+import com.parshin.myfirstapp.util.FormatUtils
 import java.text.DecimalFormat
 
 class PostViewHolder(
@@ -25,52 +28,78 @@ class PostViewHolder(
             content.text = post.content
 
             like.isChecked = post.likedByMe
-            like.text = formatCount(post.likes)
-            share.text = formatCount(post.shares)
-            views.text = formatCount(post.views)
+            like.text = FormatUtils.formatCount(post.likes)
+            share.text = FormatUtils.formatCount(post.shares)
+            views.text = FormatUtils.formatCount(post.views)
 
-            // Обработка видео
             if (post.video.isNullOrBlank()) {
-                // Если видео нет, скрываем контейнер
                 videoContainer.removeAllViews()
                 videoContainer.visibility = View.GONE
             } else {
-                // Если видео есть, показываем контейнер и наполняем его
                 videoContainer.visibility = View.VISIBLE
                 videoContainer.removeAllViews()
 
-                // Инфлейтим layout видео
                 val videoBinding = ItemVideoBinding.inflate(LayoutInflater.from(itemView.context), videoContainer, true)
 
-                // Устанавливаем текст видео (можно показать короткую ссылку)
                 videoBinding.videoUrl.text = post.video
 
-                // Обработка клика на весь блок видео
                 videoContainer.setOnClickListener {
-                    openVideo(post.video!!)
+                    openVideo(post.video)
                 }
             }
+            root.setOnClickListener {
+                listener.onPostClick(post)
+            }
 
-            // Обработчики кликов
-            like.setOnClickListener { listener.onLike(post) }
-            share.setOnClickListener { listener.onShare(post) }
-            avatar.setOnClickListener { listener.onAvatarClick(post) }
+            like.setOnClickListener {
+                listener.onLike(post)
+                it.stopPropagation()
+            }
 
-            // Кнопка меню
+            share.setOnClickListener {
+                listener.onShare(post)
+                it.stopPropagation()
+            }
+
+            avatar.setOnClickListener {
+                listener.onAvatarClick(post)
+                it.stopPropagation()
+            }
+
             menu.setOnClickListener { view ->
                 showPopupMenu(view, post)
             }
+
+        }
+    }
+    fun View.stopPropagation() {
+        isClickable = true
+        setOnClickListener {}
+    }
+
+    private fun openVideo(videoUrl: String) {
+        val intent = Intent(Intent.ACTION_VIEW, videoUrl.toUri())
+        val packageManager = itemView.context.packageManager
+        val activities = packageManager.queryIntentActivities(intent, 0)
+        Log.d("VideoIntent", "queryIntentActivities: $activities")
+
+        val resolveInfo = intent.resolveActivity(packageManager)
+        Log.d("VideoIntent", "resolveActivity: $resolveInfo")
+
+        try {
+            if (intent.resolveActivity(itemView.context.packageManager) != null)
+                itemView.context.startActivity(intent)
+            else
+                Toast.makeText(itemView.context, R.string.error_no_video_app, Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(itemView.context, R.string.error_cannot_open_video, Toast.LENGTH_SHORT).show()
         }
     }
 
-
-
     private fun showPopupMenu(anchor: View, post: Post) {
         PopupMenu(anchor.context, anchor).apply {
-            // Загружаем меню из ресурса
             inflate(R.menu.post_menu)
 
-            // Обрабатываем выбор пунктов
             setOnMenuItemClickListener { menuItem ->
                 when (menuItem.itemId) {
                     R.id.edit -> {
@@ -87,42 +116,4 @@ class PostViewHolder(
             show()
         }
     }
-
-    private fun formatCount(count: Int): String {
-        return when {
-            count >= 1_000_000 -> {
-                val millions = count / 1_000_000.0
-                if (millions % 1.0 == 0.0) {
-                    "${millions.toInt()}M"
-                } else {
-                    DecimalFormat(".").format(millions) + "M"
-                }
-            }
-            count >= 10_000 -> "${count / 1000}K"
-            count >= 1_000 -> {
-                val thousands = count / 1000.0
-                if (thousands % 1.0 == 0.0) {
-                    "${thousands.toInt()}K"
-                } else {
-                    DecimalFormat(".").format(thousands) + "K"
-                }
-            }
-            else -> count.toString()
-        }
-    }
-    private fun openVideo(videoUrl: String) {
-        try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(videoUrl))
-            // Проверяем, есть ли приложение, которое может обработать этот Intent
-            if (intent.resolveActivity(itemView.context.packageManager) != null) {
-                itemView.context.startActivity(intent)
-            } else {
-                Toast.makeText(itemView.context, R.string.error_no_video_app, Toast.LENGTH_SHORT).show()
-            }
-        } catch (e: Exception) {
-            Toast.makeText(itemView.context, R.string.error_cannot_open_video, Toast.LENGTH_SHORT).show()
-        }
-    }
-
-
 }
